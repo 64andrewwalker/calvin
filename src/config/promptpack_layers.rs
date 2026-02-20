@@ -135,3 +135,37 @@ fn env_overrides_present() -> bool {
     ];
     VARS.iter().any(|k| std::env::var(k).is_ok())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use toml::Value;
+
+    #[test]
+    fn test_has_non_empty_table() {
+        let toml_str = r#"
+            [empty_table]
+
+            [non_empty_table]
+            key = "value"
+
+            string = "value"
+            integer = 42
+        "#;
+        let value: Value = toml::from_str(toml_str).unwrap();
+        let root = value.as_table().unwrap();
+
+        // Missing key
+        assert!(!has_non_empty_table(root, "missing"));
+
+        // Empty table
+        assert!(!has_non_empty_table(root, "empty_table"));
+
+        // Non-empty table
+        assert!(has_non_empty_table(root, "non_empty_table"));
+
+        // Non-table value (should return true because it overrides)
+        assert!(has_non_empty_table(root, "string"));
+        assert!(has_non_empty_table(root, "integer"));
+    }
+}
