@@ -136,6 +136,17 @@ impl TargetAdapter for VSCodeAdapter {
     }
 }
 
+/// Push a section to AGENTS.md content if there are assets of that kind
+fn push_asset_section(content: &mut String, title: &str, assets: &[&Asset]) {
+    if !assets.is_empty() {
+        content.push_str(&format!("## {}\n\n", title));
+        for asset in assets {
+            content.push_str(&format("- **{}**: {}\n", asset.id(), asset.description()));
+        }
+        content.push('\n');
+    }
+}
+
 /// Generate AGENTS.md summary index from all assets
 fn generate_agents_md(assets: &[Asset]) -> String {
     let mut content = String::from("# AGENTS.md\n\n");
@@ -156,29 +167,9 @@ fn generate_agents_md(assets: &[Asset]) -> String {
         .filter(|a| a.kind() == AssetKind::Agent)
         .collect();
 
-    if !policies.is_empty() {
-        content.push_str("## Policies\n\n");
-        for asset in policies {
-            content.push_str(&format!("- **{}**: {}\n", asset.id(), asset.description()));
-        }
-        content.push('\n');
-    }
-
-    if !actions.is_empty() {
-        content.push_str("## Actions\n\n");
-        for asset in actions {
-            content.push_str(&format!("- **{}**: {}\n", asset.id(), asset.description()));
-        }
-        content.push('\n');
-    }
-
-    if !agents.is_empty() {
-        content.push_str("## Agents\n\n");
-        for asset in agents {
-            content.push_str(&format!("- **{}**: {}\n", asset.id(), asset.description()));
-        }
-        content.push('\n');
-    }
+    push_asset_section(&mut content, "Policies", &policies);
+    push_asset_section(&mut content, "Actions", &actions);
+    push_asset_section(&mut content, "Agents", &agents);
 
     content
 }
