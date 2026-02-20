@@ -70,6 +70,7 @@ impl RemoteDestination {
         }
 
         let output = Command::new("ssh")
+            .arg("--")
             .arg(&self.host)
             .arg("echo $HOME")
             .output()
@@ -152,6 +153,7 @@ impl SyncDestination for RemoteDestination {
             return false;
         };
         Command::new("ssh")
+            .arg("--")
             .arg(&self.host)
             .arg(format!("test -f {}", Self::shell_quote(&remote_file)))
             .stdout(Stdio::null())
@@ -164,6 +166,7 @@ impl SyncDestination for RemoteDestination {
     fn read(&self, path: &Path) -> Result<String, SyncDestinationError> {
         let remote_file = self.remote_file(path)?;
         let output = Command::new("ssh")
+            .arg("--")
             .arg(&self.host)
             .arg(format!("cat {}", Self::shell_quote(&remote_file)))
             .output()
@@ -183,6 +186,7 @@ impl SyncDestination for RemoteDestination {
     fn hash(&self, path: &Path) -> Result<String, SyncDestinationError> {
         let remote_file = self.remote_file(path)?;
         let output = Command::new("ssh")
+            .arg("--")
             .arg(&self.host)
             .arg(format!("sha256sum {}", Self::shell_quote(&remote_file)))
             .output()
@@ -214,6 +218,7 @@ impl SyncDestination for RemoteDestination {
             .unwrap_or_default();
 
         let mut child = Command::new("ssh")
+            .arg("--")
             .arg(&self.host)
             .arg(format!(
                 "mkdir -p {} && cat > {}",
@@ -250,6 +255,7 @@ impl SyncDestination for RemoteDestination {
     fn delete_file(&self, path: &Path) -> Result<(), SyncDestinationError> {
         let remote_file = self.remote_file(path)?;
         let status = Command::new("ssh")
+            .arg("--")
             .arg(&self.host)
             .arg(format!("rm -f {}", Self::shell_quote(&remote_file)))
             .stdout(Stdio::null())
