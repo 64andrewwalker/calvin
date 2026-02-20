@@ -66,6 +66,7 @@ impl RemoteFs {
         use std::process::{Command, Stdio};
 
         let mut child = Command::new("ssh")
+            .arg("--")
             .arg(&self.destination)
             .arg(command)
             .stdin(if input.is_some() {

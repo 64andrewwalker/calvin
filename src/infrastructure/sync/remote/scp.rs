@@ -54,6 +54,7 @@ impl ScpTransfer {
         let mkdir_cmd = format!("mkdir -p {}", shell_quote_paths(&dirs_to_create));
 
         let status = Command::new("ssh")
+            .arg("--")
             .arg(remote_host)
             .arg(&mkdir_cmd)
             .stdout(Stdio::null())
@@ -132,6 +133,8 @@ impl TransferStrategy for ScpTransfer {
                 errors: vec![],
             });
         }
+
+        cmd.arg("--");
 
         for entry in &entries {
             cmd.arg(entry.path());

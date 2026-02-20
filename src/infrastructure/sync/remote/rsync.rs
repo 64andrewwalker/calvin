@@ -50,7 +50,8 @@ impl TransferStrategy for RsyncTransfer {
         cmd.arg("-avz")
             .arg("--progress")
             .arg("-e")
-            .arg("ssh")
+            .arg("ssh --")
+            .arg("--")
             .arg(format!("{}/", staging_root.display())) // trailing slash = copy contents
             .arg(&remote_dest)
             .stdin(Stdio::inherit()); // Allow password input
